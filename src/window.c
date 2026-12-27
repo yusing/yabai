@@ -1105,6 +1105,16 @@ struct window *window_create(struct application *application, AXUIElementRef win
     window->title = window_title(window);
     window->is_root = !window_parent(window->id) || window_is_root(window);
 
+    // Finder reports file operations as resizable standard windows. Their
+    // titles (e.g. "Copy" during compression) also occur on normal folders.
+    if (string_equals(application->name, "Finder")) {
+        CFTypeRef identifier = NULL;
+        if (AXUIElementCopyAttributeValue(window_ref, kAXIdentifierAttribute, &identifier) == kAXErrorSuccess) {
+            if (CFEqual(identifier, CFSTR("Progress"))) window_set_flag(window, WINDOW_FLOAT);
+            CFRelease(identifier);
+        }
+    }
+
     if (window_shadow(window->id)) {
         window_set_flag(window, WINDOW_SHADOW);
     }
